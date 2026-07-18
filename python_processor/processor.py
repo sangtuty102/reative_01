@@ -11,6 +11,7 @@ matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 import matplotlib.animation as animation
+from matplotlib.widgets import Button
 
 # Cố gắng import thư viện Serial (pyserial)
 try:
@@ -223,6 +224,7 @@ def run_app():
     processor = RadarProcessor(port=port_input)
     
     fig = plt.figure(figsize=(10, 8))
+    fig.subplots_adjust(bottom=0.15) # Dành khoảng trống bên dưới cho các nút điều hướng
     ax = fig.add_subplot(111, projection='3d')
     fig.canvas.manager.set_window_title('Radar 3D Space & Fall Detector')
     
@@ -423,6 +425,62 @@ def run_app():
             ret_list += human_boxes[t_id].lines + [labels_3d[t_id]]
         ret_list += geofence_box.lines + [status_text]
         return ret_list
+
+    # ---------------------------------------------------------------------------
+    # NÚT ĐIỀU HƯỚNG XOAY 3D (3D ROTATION BUTTONS)
+    # ---------------------------------------------------------------------------
+    # Vị trí các nút bấm ở dưới cùng đồ thị [left, bottom, width, height]
+    ax_left = plt.axes([0.10, 0.02, 0.11, 0.05])
+    ax_right = plt.axes([0.23, 0.02, 0.11, 0.05])
+    ax_up = plt.axes([0.36, 0.02, 0.11, 0.05])
+    ax_down = plt.axes([0.49, 0.02, 0.11, 0.05])
+    ax_top = plt.axes([0.62, 0.02, 0.11, 0.05])
+    ax_reset = plt.axes([0.75, 0.02, 0.11, 0.05])
+
+    btn_left = Button(ax_left, '◀ Xoay Trai', color='#222222', hovercolor='#444444')
+    btn_right = Button(ax_right, 'Xoay Phai ▶', color='#222222', hovercolor='#444444')
+    btn_up = Button(ax_up, '▲ Xoay Len', color='#222222', hovercolor='#444444')
+    btn_down = Button(ax_down, 'Xoay Xuong ▼', color='#222222', hovercolor='#444444')
+    btn_top = Button(ax_top, '🔭 Nhin Tren', color='#222222', hovercolor='#444444')
+    btn_reset = Button(ax_reset, '🔄 Mac Dinh', color='#222222', hovercolor='#444444')
+
+    # Định dạng màu chữ trắng cho các nút để khớp với tối màu (Dark Theme)
+    for btn in [btn_left, btn_right, btn_up, btn_down, btn_top, btn_reset]:
+        btn.label.set_color('white')
+        btn.label.set_fontsize(9)
+        btn.label.set_fontweight('bold')
+
+    # Hàm gọi khi bấm nút
+    def rotate_left(event):
+        ax.azim -= 15
+        fig.canvas.draw_idle()
+
+    def rotate_right(event):
+        ax.azim += 15
+        fig.canvas.draw_idle()
+
+    def rotate_up(event):
+        ax.elev = min(90, ax.elev + 10)
+        fig.canvas.draw_idle()
+
+    def rotate_down(event):
+        ax.elev = max(-90, ax.elev - 10)
+        fig.canvas.draw_idle()
+
+    def view_top(event):
+        ax.view_init(elev=90, azim=-90)
+        fig.canvas.draw_idle()
+
+    def view_reset(event):
+        ax.view_init(elev=25, azim=-60)
+        fig.canvas.draw_idle()
+
+    btn_left.on_clicked(rotate_left)
+    btn_right.on_clicked(rotate_right)
+    btn_up.on_clicked(rotate_up)
+    btn_down.on_clicked(rotate_down)
+    btn_top.on_clicked(view_top)
+    btn_reset.on_clicked(view_reset)
 
     colors = {1: '#00ffff', 2: '#ff00ff', 3: '#ffff00'}
     
