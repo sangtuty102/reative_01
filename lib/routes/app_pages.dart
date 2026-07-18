@@ -5,6 +5,8 @@ import '../features/login/bindings/login_binding.dart';
 import '../features/login/views/login_view.dart';
 import '../features/splash/bindings/splash_binding.dart';
 import '../features/splash/views/splash_view.dart';
+import '../features/workout/bindings/workout_binding.dart';
+import '../features/workout/views/workout_view.dart';
 import 'app_routes.dart';
 
 abstract class AppPages {
@@ -25,6 +27,11 @@ abstract class AppPages {
       name: Routes.home,
       page: () => const HomeView(),
       binding: HomeBinding(),
+    ),
+    GetPage(
+      name: Routes.workout,
+      page: () => const WorkoutView(),
+      binding: WorkoutBinding(),
     ),
   ];
 }

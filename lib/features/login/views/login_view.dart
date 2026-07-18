@@ -21,15 +21,17 @@ class LoginView extends BaseView<LoginController> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       actions: [
-        Obx(() => TextButton(
-              onPressed: locService.toggleLanguage,
-              child: Text(
-                locService.currentLanguageCode.value.toUpperCase(),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
+        Obx(() => PopupMenuButton<String>(
+              onSelected: locService.changeLanguage,
+              icon: Icon(Icons.language, color: theme.colorScheme.primary),
+              itemBuilder: (context) {
+                return LocalizationService.languages.entries.map((entry) {
+                  return PopupMenuItem<String>(
+                    value: entry.key,
+                    child: Text(entry.value),
+                  );
+                }).toList();
+              },
             )),
         Obx(() => IconButton(
               icon: Icon(

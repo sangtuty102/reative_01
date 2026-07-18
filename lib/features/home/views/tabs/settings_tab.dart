@@ -91,15 +91,27 @@ class SettingsTab extends StatelessWidget {
                     onChanged: (value) => themeService.switchTheme(),
                   );
                 }),
-                const Divider(height: 1),
                 Obx(() {
                   final locService = Get.find<LocalizationService>();
-                  final isEnglish = locService.currentLanguageCode.value == 'en';
-                  return SwitchListTile(
-                    title: Text(LocaleKeys.homeEnglishLanguage.tr),
-                    secondary: const Icon(Icons.language),
-                    value: isEnglish,
-                    onChanged: (value) => locService.toggleLanguage(),
+                  final currentCode = locService.currentLanguageCode.value;
+                  return ListTile(
+                    leading: const Icon(Icons.language),
+                    title: const Text('Ngôn ngữ / Language'),
+                    trailing: DropdownButton<String>(
+                      value: currentCode,
+                      underline: const SizedBox(),
+                      items: LocalizationService.languages.entries.map((entry) {
+                        return DropdownMenuItem<String>(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          locService.changeLanguage(value);
+                        }
+                      },
+                    ),
                   );
                 }),
               ],
